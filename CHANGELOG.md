@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.53.4 (2026-12-01)
+
+### Chores
+
+- **deps**: Update dependency @testing-library/jest-dom to v8
+  ([#272](https://github.com/bartekmp/osmosmjerka/pull/272),
+  [`412c83a`](https://github.com/bartekmp/osmosmjerka/commit/412c83ac6b578b10c0a7e9dbebd95a5296b75550))
+
+
 ## v1.53.3 (2026-11-09)
 
 ### Bug Fixes
