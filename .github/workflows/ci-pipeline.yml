@@ -4,15 +4,6 @@ on:
   push:
     branches: [ '**' ]
 
-env:
-  # Keep in sync with the Dockerfile runtime stage (python:3.14-slim) so CI tests
-  # on the same Python the app ships on. The supported floor is requires-python
-  # (>=3.13) in pyproject.toml.
-  PYTHON_VERSION: '3.14'
-  # Keep in sync with the Dockerfile frontend stage (node:24) and .nvmrc so CI
-  # tests on the same Node the production bundle is built with.
-  NODE_VERSION: '24'
-
 jobs:
   # Stage 1: Fast validation (runs first)
   validate-format:
@@ -52,7 +43,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: .python-version
         if: steps.detect_semrel.outputs.skip_pipeline != 'true'
 
       - name: Install dependencies
@@ -98,7 +89,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: .python-version
 
       - name: Install dependencies
         run: |
@@ -125,7 +116,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
 
       - name: Install dependencies
         run: |
@@ -155,12 +146,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: .python-version
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
 
       - name: Audit Python dependencies
         shell: bash
@@ -242,7 +233,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: .python-version
 
       - name: Install dependencies
         run: |
@@ -268,7 +259,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
 
       - name: Install dependencies
         run: |
@@ -313,7 +304,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: .python-version
 
       - name: Install dependencies
         run: |
