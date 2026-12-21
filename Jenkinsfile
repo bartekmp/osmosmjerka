@@ -127,10 +127,9 @@ pipeline {
                 }
                 dir("${WORKSPACE}") {
                     sh '''
-                    python3.13 -m venv backend/.venv
+                    uv venv backend/.venv
                     . backend/.venv/bin/activate
-                    pip install --upgrade pip
-                    pip install .[dev]
+                    uv pip install .[dev]
                     '''
                 }
             }
