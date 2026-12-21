@@ -35,7 +35,7 @@ git config core.hooksPath .githooks
 After this, every `git push` will run:
 
 - Branch and commit format validation (`.github/scripts/validate_format.py`)
-- Python linters: `flake8`, `ruff check`, `ruff format --check`
+- Python linters: `ruff check`, `ruff format --check`
 - Frontend lint (`npm run lint`)
 
 Make sure you have the development dependencies installed (`pip install -e .[dev]` and `npm install` in `frontend/`).
