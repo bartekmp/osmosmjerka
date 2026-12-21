@@ -84,6 +84,11 @@ async def authenticate_user(username: str, password: str) -> UserInfo | None:
             )
             raise HTTPException(status_code=500, detail="Server misconfiguration: invalid admin password hash") from exc
 
+        # The stored row is only reconciled with this hash at startup, so falling through
+        # would let the previous password work until that has run.
+        logger.warning("Failed login attempt", extra={"username": username})
+        return None
+
     # Check database users
     account = await db_manager.get_account_by_username(username)
     if account and account.get("is_active", False):
