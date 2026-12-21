@@ -31,7 +31,9 @@
     "poetry",
     "npm",
     "dockerfile",
-    "github-actions"
+    "github-actions",
+    "pyenv",
+    "nvm"
   ],
   "reviewers": [
     "bartekmp"
@@ -161,6 +163,19 @@
         "/^@babel//",
         "babel-plugin-transform-import-meta"
       ]
+    },
+    {
+      "description": "The base image and the version file name the same runtime. Bump them in one PR, or CI builds on a version the image does not ship. Listed last so it keeps the group on major bumps too.",
+      "matchManagers": [
+        "dockerfile",
+        "pyenv",
+        "nvm"
+      ],
+      "matchPackageNames": [
+        "python",
+        "node"
+      ],
+      "groupName": "Language runtimes"
     }
   ]
 }
