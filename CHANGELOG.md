@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.53.7 (2026-12-21)
+
+### Bug Fixes
+
+- Lint the backend with ruff in jenkins, like the rest of ci
+  ([#276](https://github.com/bartekmp/osmosmjerka/pull/276),
+  [`89326e0`](https://github.com/bartekmp/osmosmjerka/commit/89326e03049d311e586e95d10cb570ff4d1f983c))
+
+
 ## v1.53.6 (2026-12-21)
 
 ### Bug Fixes
