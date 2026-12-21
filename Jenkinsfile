@@ -144,10 +144,8 @@ pipeline {
                                 dir("${BACKEND_DIR}") {
                                     sh '''
                                     . .venv/bin/activate
-                                    flake8 . --exclude=venv*,.venv*,__pycache__ --count --select=E9,F63,F7,F82 --show-source --statistics
-                                    flake8 . --exclude=venv*,.venv*,__pycache__ --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-                                    ruff check . || true
-                                    ruff format --check . || true
+                                    ruff check .
+                                    ruff format --check . --diff
                                     '''
                                 }
                             }
