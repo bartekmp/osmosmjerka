@@ -115,3 +115,39 @@ async def test_get_current_user_invalid_prefix(monkeypatch):
     with pytest.raises(HTTPException) as exc:
         await auth_mod.get_current_user(req)
     assert exc.value.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_the_root_admin_cannot_log_in_with_a_stale_database_hash(monkeypatch):
+    """The DB row is reconciled from ADMIN_PASSWORD_HASH at startup.
+
+    Falling through to it would let the previous password work until that has run,
+    which defeats a credential rotation.
+    """
+    import importlib
+    from unittest.mock import AsyncMock, patch
+
+    import bcrypt
+    import osmosmjerka.auth as auth_mod
+
+    current = bcrypt.hashpw(b"new-password", bcrypt.gensalt()).decode()
+    stale = bcrypt.hashpw(b"old-password", bcrypt.gensalt()).decode()
+
+    monkeypatch.setenv("ADMIN_SECRET_KEY", "testsecret")
+    monkeypatch.setenv("ADMIN_USERNAME", "admin")
+    monkeypatch.setenv("ADMIN_PASSWORD_HASH", current)
+    importlib.reload(auth_mod)
+
+    stale_row = AsyncMock(
+        return_value={"id": 0, "username": "admin", "role": "root_admin", "is_active": True, "password_hash": stale}
+    )
+    with (
+        patch.object(auth_mod.db_manager, "get_account_by_username", stale_row),
+        patch.object(auth_mod.db_manager, "update_last_login", AsyncMock()),
+    ):
+        assert await auth_mod.authenticate_user("admin", "old-password") is None
+        assert await auth_mod.authenticate_user("admin", "new-password") == {
+            "username": "admin",
+            "role": "root_admin",
+            "id": 0,
+        }

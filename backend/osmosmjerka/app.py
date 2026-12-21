@@ -1,3 +1,4 @@
+import asyncio
 import os
 import sys
 from contextlib import asynccontextmanager
@@ -186,39 +187,71 @@ def ensure_demo_account():
     return _ensure
 
 
+DB_RETRY_FIRST_DELAY_SECONDS = 1
+DB_RETRY_MAX_DELAY_SECONDS = 30
+
+
+async def _retry_forever(step, description: str):
+    """Retry until the step succeeds, so a failure delays readiness instead of being skipped."""
+    delay = DB_RETRY_FIRST_DELAY_SECONDS
+    while True:
+        try:
+            return await step()
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            logger.warning(
+                "%s failed, retrying",
+                description,
+                extra={"error": str(e), "retry_in_seconds": delay},
+            )
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, DB_RETRY_MAX_DELAY_SECONDS)
+
+
+async def _connect_and_bootstrap() -> asyncio.Task | None:
+    """Connect and verify the built-in accounts, then start the maintenance sweep."""
+    await _retry_forever(db_manager.connect, "Database connection")
+    logger.info("Database connection established")
+
+    # Retried rather than skipped: serving with a stale root admin password would
+    # silently defeat a credential rotation.
+    await _retry_forever(ensure_root_admin_account(), "Root admin bootstrap")
+    logger.info("Root admin account verified")
+
+    await _retry_forever(ensure_demo_account(), "Demo account bootstrap")
+    if DEMO_USERNAME and DEMO_PASSWORD_HASH:
+        logger.info("Demo account verified")
+    else:
+        logger.info("Demo account not configured (skipped)")
+
+    logger.info("Application ready to accept requests")
+    return start_maintenance()
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     logger.info("Application startup initiated")
-    maintenance_task = None
-    try:
-        # Fail fast and loudly: without this, a missing key only surfaces at the first
-        # login attempt (create_access_token), and jwt.decode silently fails with "" for
-        # every request until then.
-        if not SECRET_KEY:
-            raise RuntimeError("ADMIN_SECRET_KEY is not set - refusing to start")
 
-        await db_manager.connect()
-        logger.info("Database connection established")
+    # Fail fast and loudly: without this, a missing key only surfaces at the first
+    # login attempt (create_access_token), and jwt.decode silently fails with "" for
+    # every request until then.
+    if not SECRET_KEY:
+        raise RuntimeError("ADMIN_SECRET_KEY is not set - refusing to start")
 
-        await ensure_root_admin_account()()
-        logger.info("Root admin account verified")
-
-        await ensure_demo_account()()
-        if DEMO_USERNAME and DEMO_PASSWORD_HASH:
-            logger.info("Demo account verified")
-        else:
-            logger.info("Demo account not configured (skipped)")
-
-        maintenance_task = start_maintenance()
-
-        logger.info("Application ready to accept requests")
-    except Exception as e:
-        logger.exception("Failed to start application", extra={"error": str(e)})
-        raise
+    # Startup must not block on the database. The liveness probe only checks that the
+    # port is open, so waiting here gets the container restarted instead of recovering.
+    bootstrap = asyncio.create_task(_connect_and_bootstrap())
 
     yield
 
     logger.info("Application shutdown initiated")
+    bootstrap.cancel()
+    maintenance_task = None
+    try:
+        maintenance_task = await bootstrap
+    except asyncio.CancelledError:
+        pass
     await stop_maintenance(maintenance_task)
     await db_manager.disconnect()
     logger.info("Application shutdown complete")

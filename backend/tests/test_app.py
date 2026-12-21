@@ -1,6 +1,6 @@
 # isort: skip_file
 import sys
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -190,3 +190,90 @@ class TestServerErrorSanitising:
 
         assert response.status_code == 404
         assert response.json()["detail"] == "Phrase set not found"
+
+
+class TestStartupWithAnUnreachableDatabase:
+    """A database outage must delay readiness, not kill the pod.
+
+    The liveness probe only checks that the port is open, so blocking startup until the
+    database answers gets the container restarted instead of letting it wait and recover.
+    """
+
+    @pytest.mark.asyncio
+    async def test_connecting_is_retried_until_the_database_answers(self):
+        connect = AsyncMock(side_effect=[OSError("unreachable"), OSError("unreachable"), None])
+        sleep = AsyncMock()
+
+        with (
+            patch.object(app_module.db_manager, "connect", connect),
+            patch.object(app_module.asyncio, "sleep", sleep),
+        ):
+            await app_module._retry_forever(app_module.db_manager.connect, "Database connection")
+
+        assert connect.await_count == 3
+        delays = [call.args[0] for call in sleep.await_args_list]
+        assert delays == [1, 2], "the delay has to back off between attempts"
+
+    @pytest.mark.asyncio
+    async def test_the_backoff_is_capped(self):
+        failures = [OSError("unreachable")] * 12
+        connect = AsyncMock(side_effect=[*failures, None])
+        sleep = AsyncMock()
+
+        with (
+            patch.object(app_module.db_manager, "connect", connect),
+            patch.object(app_module.asyncio, "sleep", sleep),
+        ):
+            await app_module._retry_forever(app_module.db_manager.connect, "Database connection")
+
+        delays = [call.args[0] for call in sleep.await_args_list]
+        assert max(delays) == app_module.DB_RETRY_MAX_DELAY_SECONDS
+
+    @pytest.mark.asyncio
+    async def test_startup_completes_while_the_database_is_down(self):
+        """The old behaviour raised here, which is what put the pod in CrashLoopBackOff."""
+        with (
+            patch.object(app_module, "SECRET_KEY", "test-key"),
+            patch.object(app_module.db_manager, "connect", AsyncMock(side_effect=OSError("unreachable"))),
+            patch.object(app_module.db_manager, "disconnect", AsyncMock()),
+            patch.object(app_module.asyncio, "sleep", AsyncMock()),
+        ):
+            started = False
+            async with app_module.lifespan(app_module.app):
+                started = True
+
+        assert started, "startup must yield so uvicorn begins serving"
+
+    @pytest.mark.asyncio
+    async def test_the_accounts_are_bootstrapped_once_the_database_answers(self):
+        ensure_root = AsyncMock()
+        ensure_demo = AsyncMock()
+
+        with (
+            patch.object(app_module.db_manager, "connect", AsyncMock()),
+            patch.object(app_module, "ensure_root_admin_account", Mock(return_value=ensure_root)),
+            patch.object(app_module, "ensure_demo_account", Mock(return_value=ensure_demo)),
+            patch.object(app_module, "start_maintenance", Mock(return_value=None)),
+        ):
+            assert await app_module._connect_and_bootstrap() is None
+
+        ensure_root.assert_awaited_once()
+        ensure_demo.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_a_failed_root_admin_bootstrap_is_retried_not_skipped(self):
+        """Carrying on would serve the previous password after a credential rotation."""
+        ensure_root = AsyncMock(side_effect=[OSError("transient"), None])
+        ensure_demo = AsyncMock()
+
+        with (
+            patch.object(app_module.db_manager, "connect", AsyncMock()),
+            patch.object(app_module, "ensure_root_admin_account", Mock(return_value=ensure_root)),
+            patch.object(app_module, "ensure_demo_account", Mock(return_value=ensure_demo)),
+            patch.object(app_module, "start_maintenance", Mock(return_value=None)),
+            patch.object(app_module.asyncio, "sleep", AsyncMock()),
+        ):
+            await app_module._connect_and_bootstrap()
+
+        assert ensure_root.await_count == 2
+        ensure_demo.assert_awaited_once()
