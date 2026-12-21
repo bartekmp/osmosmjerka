@@ -2,6 +2,37 @@
 
 <!-- version list -->
 
+## v1.53.6 (2026-12-21)
+
+### Bug Fixes
+
+- Build the frontend on the node the image ships
+  ([#275](https://github.com/bartekmp/osmosmjerka/pull/275),
+  [`34a7c4b`](https://github.com/bartekmp/osmosmjerka/commit/34a7c4b1f3e8b2c40f025620f2382326b376513f))
+
+- Build the jenkins venv with uv on the pinned python
+  ([#275](https://github.com/bartekmp/osmosmjerka/pull/275),
+  [`34a7c4b`](https://github.com/bartekmp/osmosmjerka/commit/34a7c4b1f3e8b2c40f025620f2382326b376513f))
+
+- Drive the ci language versions from the version files
+  ([#275](https://github.com/bartekmp/osmosmjerka/pull/275),
+  [`34a7c4b`](https://github.com/bartekmp/osmosmjerka/commit/34a7c4b1f3e8b2c40f025620f2382326b376513f))
+
+- Let the e2e venv follow the pinned python too
+  ([#275](https://github.com/bartekmp/osmosmjerka/pull/275),
+  [`34a7c4b`](https://github.com/bartekmp/osmosmjerka/commit/34a7c4b1f3e8b2c40f025620f2382326b376513f))
+
+- Read the ci language versions from the version files
+  ([#275](https://github.com/bartekmp/osmosmjerka/pull/275),
+  [`34a7c4b`](https://github.com/bartekmp/osmosmjerka/commit/34a7c4b1f3e8b2c40f025620f2382326b376513f))
+
+### Chores
+
+- Let renovate bump the language version files
+  ([#275](https://github.com/bartekmp/osmosmjerka/pull/275),
+  [`34a7c4b`](https://github.com/bartekmp/osmosmjerka/commit/34a7c4b1f3e8b2c40f025620f2382326b376513f))
+
+
 ## v1.53.5 (2026-12-21)
 
 ### Bug Fixes
