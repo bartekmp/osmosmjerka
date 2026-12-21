@@ -47,10 +47,16 @@ BASE_URL="http://127.0.0.1:${APP_PORT}"
 # a fresh workspace, so it can't rely on an earlier Install Dependencies stage).
 if [ ! -x "$VENV/bin/python" ]; then
   echo "==> Creating backend venv"
-  PYBIN="$(command -v python3.13 || command -v python3)"
-  "$PYBIN" -m venv "$VENV"
-  "$VENV/bin/pip" install --quiet --upgrade pip
-  ( cd "$ROOT" && "$VENV/bin/pip" install --quiet ".[dev]" )
+  # uv honours .python-version, so CI gets the version the app ships on; plain
+  # python3 is the fallback for a workstation without uv.
+  if command -v uv >/dev/null 2>&1; then
+    ( cd "$ROOT" && uv venv --quiet "$VENV" )
+    ( cd "$ROOT" && VIRTUAL_ENV="$VENV" uv pip install --quiet ".[dev]" )
+  else
+    python3 -m venv "$VENV"
+    "$VENV/bin/pip" install --quiet --upgrade pip
+    ( cd "$ROOT" && "$VENV/bin/pip" install --quiet ".[dev]" )
+  fi
 fi
 
 echo "==> Starting Postgres ($PG_IMAGE)"
