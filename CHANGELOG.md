@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v1.53.5 (2026-12-21)
+
+### Bug Fixes
+
+- Keep serving while the database is unreachable at startup
+  ([#274](https://github.com/bartekmp/osmosmjerka/pull/274),
+  [`4354386`](https://github.com/bartekmp/osmosmjerka/commit/4354386d9f86ce2f82e3c09f2fc57e7c6120fc79))
+
+- Stop the root admin falling back to a stale database hash
+  ([#274](https://github.com/bartekmp/osmosmjerka/pull/274),
+  [`4354386`](https://github.com/bartekmp/osmosmjerka/commit/4354386d9f86ce2f82e3c09f2fc57e7c6120fc79))
+
+
 ## v1.53.4 (2026-12-01)
 
 ### Chores
