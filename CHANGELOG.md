@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.53.8 (2026-12-22)
+
+### Chores
+
+- Drop the unused npm semantic-release dependency
+  ([#277](https://github.com/bartekmp/osmosmjerka/pull/277),
+  [`954eee8`](https://github.com/bartekmp/osmosmjerka/commit/954eee8d6df396ce7d1397c23df2c56a352ef91f))
+
+
 ## v1.53.7 (2026-12-21)
 
 ### Bug Fixes
