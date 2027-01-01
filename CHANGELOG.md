@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.53.9 (2027-01-01)
+
+### Chores
+
+- **deps**: Update actions/create-github-app-token digest to acaece7
+  ([#281](https://github.com/bartekmp/osmosmjerka/pull/281),
+  [`95d94bf`](https://github.com/bartekmp/osmosmjerka/commit/95d94bf73257180ad9066ba7b4135d8e876a09e5))
+
+
 ## v1.53.8 (2026-12-22)
 
 ### Chores
