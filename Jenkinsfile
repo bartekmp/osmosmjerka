@@ -190,7 +190,8 @@ pipeline {
                                 dir("${FRONTEND_DIR}") {
                                     script {
                                         if (fileExists('node_modules/.bin/jest')) {
-                                            sh 'npx jest'
+                                            // The agent also runs k3s; one worker per core exhausts its memory.
+                                            sh 'npx jest --maxWorkers=4'
                                         } else {
                                             echo 'No frontend tests found, skipping.'
                                         }
