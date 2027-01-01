@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v1.53.11 (2027-01-01)
+
+### Bug Fixes
+
+- **deps**: Update dependency i18next to v27
+  ([#279](https://github.com/bartekmp/osmosmjerka/pull/279),
+  [`aa16183`](https://github.com/bartekmp/osmosmjerka/commit/aa161831f084f1a8e1d3e4cec65d39dd5347565b))
+
+### Continuous Integration
+
+- Limit jest to 4 workers on the jenkins agent
+  ([#282](https://github.com/bartekmp/osmosmjerka/pull/282),
+  [`c89790b`](https://github.com/bartekmp/osmosmjerka/commit/c89790b4bc4c1cc23ea698613af495f2149ade90))
+
+
 ## v1.53.10 (2027-01-01)
 
 ### Chores
