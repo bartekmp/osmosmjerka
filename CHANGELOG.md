@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.53.10 (2027-01-01)
+
+### Chores
+
+- **deps**: Update postgres docker tag to v19
+  ([#278](https://github.com/bartekmp/osmosmjerka/pull/278),
+  [`da4a43a`](https://github.com/bartekmp/osmosmjerka/commit/da4a43a1be353f0ecf8d2aa495ad67e1a62133c2))
+
+
 ## v1.53.9 (2027-01-01)
 
 ### Chores
